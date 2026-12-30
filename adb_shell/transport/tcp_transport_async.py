@@ -15,11 +15,15 @@
 
 
 import asyncio
-
-import async_timeout
+import sys
 
 from .base_transport_async import BaseTransportAsync
 from ..exceptions import TcpTimeoutException
+
+if sys.version_info >= (3, 11):
+    from asyncio import timeout as asyncio_timeout
+else:
+    from async_timeout import timeout as asyncio_timeout
 
 
 class TcpTransportAsync(BaseTransportAsync):
@@ -75,7 +79,7 @@ class TcpTransportAsync(BaseTransportAsync):
 
         """
         try:
-            async with async_timeout.timeout(transport_timeout_s):
+            async with asyncio_timeout(transport_timeout_s):
                 self._reader, self._writer = await asyncio.open_connection(self._host, self._port)
         except asyncio.TimeoutError as exc:
             msg = 'Connecting to {}:{} timed out ({} seconds)'.format(self._host, self._port, transport_timeout_s)
@@ -103,7 +107,7 @@ class TcpTransportAsync(BaseTransportAsync):
 
         """
         try:
-            async with async_timeout.timeout(transport_timeout_s):
+            async with asyncio_timeout(transport_timeout_s):
                 return await self._reader.read(numbytes)
         except asyncio.TimeoutError as exc:
             msg = 'Reading from {}:{} timed out ({} seconds)'.format(self._host, self._port, transport_timeout_s)
@@ -132,7 +136,7 @@ class TcpTransportAsync(BaseTransportAsync):
         """
         try:
             self._writer.write(data)
-            async with async_timeout.timeout(transport_timeout_s):
+            async with asyncio_timeout(transport_timeout_s):
                 await self._writer.drain()
                 return len(data)
         except asyncio.TimeoutError as exc:

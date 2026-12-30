@@ -12,7 +12,7 @@ twine
 
 # Specific requirements for this project
 aiofiles
-async_timeout
+async_timeout; python_version < "3.11"
 cryptography
 libusb1
 pyasn1
